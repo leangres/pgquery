@@ -36,8 +36,8 @@ genrule(
     name = "smoke_fixture_pgpb",
     srcs = ["smoke_fixture.sql"],
     outs = ["smoke_fixture.pgpb"],
-    cmd = "$(location //tools:sql_to_protobuf) $< > $@",
-    tools = ["//tools:sql_to_protobuf"],
+    cmd = "$(location @rules_postgres//tools:sql_to_protobuf) $< > $@",
+    tools = ["@rules_postgres//tools:sql_to_protobuf"],
 )
 
 genrule(

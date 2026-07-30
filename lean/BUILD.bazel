@@ -1,0 +1,39 @@
+load("@rules_lean//lean:lean.bzl", "lean_library", "lean_olean_archive", "lean_test")
+
+# `Pg.Query` — libpg_query's parse tree, as Lean.
+#
+# Two layers with different jobs, and conflating them would be a mistake:
+#
+#   * `Generated.lean` is machine-generated from `pg_query.proto` and mirrors
+#     Postgres's grammar faithfully. It exists for READING SQL. Nothing is proven
+#     about it, and it is regenerated wholesale on a libpg_query bump — which is
+#     why it lives here rather than beside the hand-curated AST.
+#   * `Top.lean` is hand-written: the small, curated set of statement shapes with
+#     fields PRE-DECODED from protobuf bytes (a `QualifiedName` already split into
+#     schema + name, rather than raw proto message bytes). Pre-decoding lives in
+#     the C tool so the Lean side stays simple.
+lean_library(
+    name = "pgquery",
+    srcs = [
+        "Pg/Query/Generated.lean",
+        "Pg/Query/Top.lean",
+    ],
+    visibility = ["//visibility:public"],
+    deps = ["@pgcatalog//lean:pgcatalog"],
+)
+
+lean_olean_archive(
+    name = "pgquery_oleans",
+    library = ":pgquery",
+    visibility = ["//visibility:public"],
+)
+
+# Takes the COMPILED library via `deps` rather than re-listing sources, so CI
+# exercises the seam a downstream module will use.
+lean_test(
+    name = "generated_test",
+    srcs = ["Pg/Query/GeneratedTest.lean"],
+    entry = "Pg/Query/GeneratedTest.lean",
+    visibility = ["//visibility:public"],
+    deps = [":pgquery"],
+)
