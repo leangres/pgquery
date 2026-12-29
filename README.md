@@ -76,7 +76,7 @@ lean_library(
 )
 ```
 
-Published as compiled oleans. `.olean` is a compacted heap image — neither
+CI builds compiled oleans, but no release carries them yet. `.olean` is a compacted heap image — neither
 Lean-version- nor architecture-portable — so pin the same toolchain
 (`leanprover/lean4:v4.30.0-rc2`) and select the artifact for your platform.
 
@@ -86,11 +86,14 @@ Lean-version- nor architecture-portable — so pin the same toolchain
 libpg_query releases are themselves keyed to a Postgres major (`17-6.2.2`), so the
 version tracks the Postgres release modelled.
 
-⚠ A **convention**, not an enforced constraint. `compatibility_level` was the
-mechanism that would have made bzlmod refuse a build mixing Postgres majors, and
-Bazel 9 made it a no-op. See
-[pgcatalog](https://github.com/leangres/pgcatalog)'s `MODULE.bazel` for the two
-candidate enforcement mechanisms, neither built yet.
+Bazel does not enforce this. The registry's admission check refuses a published graph that
+mixes Postgres majors.
+
+## Working on this module
+
+[`AGENTS.md`](AGENTS.md) has the rules and commands for people and coding agents.
+[`openspec/`](openspec/README.md) says what the module does today, with the test that
+shows it, and holds the planned changes.
 
 ## Provenance
 
